@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Grabados Master — Panel del Administrador</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #111827;
+    }
+
+    
+    .sidebar {
+      width: 250px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #e5e7eb;
+      padding: 20px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: #4f46e5;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #fff;
+    }
+    .brand-text {
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .side-section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #9ca3af;
+      margin-top: 8px;
+    }
+    .side-nav {
+      list-style: none;
+      margin-top: 4px;
+    }
+    .side-nav li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      background: rgba(79, 70, 229, 0.18);
+      color: #e5e7eb;
+      font-size: 14px;
+    }
+    .side-footer {
+      margin-top: auto;
+    }
+    .btn-logout {
+      width: 100%;
+      border: none;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .btn-logout:hover {
+      background: #dc2626;
+    }
+
+   
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+    .main-inner {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .header-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #111827;
+    }
+    .header-sub {
+      font-size: 13px;
+      color: #6b7280;
+    }
+    .week-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+   
+    .grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 1000px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; flex-direction: row; align-items: center; }
+      .side-footer { margin-top: 0; margin-left: auto; }
+      .main { padding: 12px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid #e5e7eb;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+
+   
+    .total-ventas {
+      font-size: 26px;
+      font-weight: 800;
+      color: #16a34a;
+      margin-top: 4px;
+    }
+
+    
+    .chart {
+      margin-top: 10px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 140px;
+      padding: 8px 4px 0 4px;
+    }
+    .chart-bar {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .chart-bar-inner {
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      background: #60a5fa;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.4);
+      transition: height .2s;
+    }
+    .chart-label {
+      text-align: center;
+    }
+
+   
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      background: #f3f4f6;
+      font-weight: 700;
+      color: #4b5563;
+      font-size: 12px;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-yellow { background: #fef9c3; color: #854d0e; }
+    .badge-gray { background: #e5e7eb; color: #374151; }
+
+    .flex-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .flex-col {
+      flex: 1;
+    }
+
+   
+    .lights {
+      display: flex;
+      gap: 4px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #d1d5db;
+    }
+    .dot.red { background: #ef4444; }
+    .dot.yellow { background: #facc15; }
+    .dot.green { background: #22c55e; }
+  </style>
+</head>
+<body>
+  
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-logo">M</div>
+        <div class="brand-text">Grabados Master</div>
+      </div>
+      <div class="side-section-title">Panel</div>
+      <ul class="side-nav">
+        <li>📈 Ventas (Semana)</li>
+      </ul>
+    </div>
+    <div class="side-footer">
+      <button class="btn-logout" id="btnLogout">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  
+  <main class="main">
+    <div class="main-inner">
+      <header class="header">
+        <div>
+          <div class="header-title">Panel del Administrador — Ventas por Semana</div>
+          <div class="header-sub" id="weekLabel">Resumen de la última semana</div>
+        </div>
+        <div class="week-badge" id="weekRange"></div>
+      </header>
+
+      
+      <div class="grid">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Ventas Totales (MXN)</div>
+              <div class="card-sub">Importe acumulado de pedidos de esta semana</div>
+            </div>
+          </div>
+          <div class="total-ventas" id="totalVentas">$0 MXN</div>
+
+          <div style="margin-top:14px;">
+            <div class="card-title">Ventas por día</div>
+            <div class="card-sub">Distribución semanal</div>
+            <div class="chart" id="chartVentas"></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <div class="card-title">Top 5 productos (semana)</div>
+            <div class="card-sub">Por unidades vendidas</div>
+          </div>
+          <table id="tablaTop">
+            <thead>
+              <tr>
+                <th>Producto</th>
+                <th>Unid.</th>
+                <th>Ingresos</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </div>
+
+      
+      <div class="flex-row">
+        <section class="card flex-col">
+          <div class="card-header">
+            <div class="card-title">Pedidos de la semana</div>
+            <div class="card-sub">Últimos movimientos de clientes</div>
+          </div>
+          <div style="max-height: 260px; overflow-y:auto;">
+            <table id="tablaPedidos">
+              <thead>
+                <tr>
+                  <th>Folio</th>
+                  <th>Fecha/Hora</th>
+                  <th>Cliente</th>
+                  <th>Productos</th>
+                  <th>Unid.</th>
+                  <th>Método</th>
+                  <th>Total</th>
+                  <th>Estatus</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card flex-col">
+          <div class="card-header">
+            <div class="card-title">Inventario de esta semana</div>
+            <div class="card-sub">Estado actual por producto</div>
+          </div>
+          <div style="max-height: 260px; overflow-y:auto;">
+            <table id="tablaInventario">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th>Precio</th>
+                  <th>Vendidos</th>
+                  <th>Stock actual</th>
+                  <th>Semáforo</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+ 
+    function formatDateRange() {
+      const now = new Date();
+      const start = new Date();
+      start.setDate(now.getDate() - 6);
+      const opt = { day: '2-digit', month: '2-digit' };
+      return `${start.toLocaleDateString('es-MX', opt)} - ${now.toLocaleDateString('es-MX', opt)}`;
+    }
+
+    function formatDateTime(iso) {
+      const d = new Date(iso);
+      const optsDate = { day: '2-digit', month: 'short' };
+      const optsTime = { hour: '2-digit', minute: '2-digit' };
+      return `${d.toLocaleDateString('es-MX', optsDate)} ${d.toLocaleTimeString('es-MX', optsTime)}`;
+    }
+
+    function isWithinLast7Days(iso) {
+      const d = new Date(iso);
+      const now = new Date();
+      const weekAgo = new Date();
+      weekAgo.setDate(now.getDate() - 6);
+      return d >= weekAgo && d <= now;
+    }
+
+    function getSemaforo(stock) {
+      if (stock <= 8) return ['red', 'off', 'off'];
+      if (stock <= 12) return ['yellow', 'yellow', 'off'];
+      return ['green', 'green', 'green'];
+    }
+
+    function dotClass(c) {
+      return `<span class="dot ${c}"></span>`;
+    }
+
+   
+    const productos = JSON.parse(localStorage.getItem('productos') || '[]');
+    const pedidosAll = JSON.parse(localStorage.getItem('pedidos') || '[]');
+
+    const pedidosSemana = pedidosAll.filter(p => p.fecha && isWithinLast7Days(p.fecha));
+
+    
+    const dayLabels = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+    const ventasPorDia = [0,0,0,0,0,0,0];
+
+    let totalVentas = 0;
+    pedidosSemana.forEach(p => {
+      totalVentas += p.total || 0;
+      const d = new Date(p.fecha).getDay(); 
+      let idx;
+      switch (d) {
+        case 1: idx = 0; break; 
+        case 2: idx = 1; break;
+        case 3: idx = 2; break;
+        case 4: idx = 3; break;
+        case 5: idx = 4; break;
+        case 6: idx = 5; break;
+        case 0: idx = 6; break; 
+        default: idx = 0;
+      }
+      ventasPorDia[idx] += p.total || 0;
+    });
+
+    document.getElementById('weekRange').textContent = formatDateRange();
+    document.getElementById('totalVentas').textContent = '$' + totalVentas.toFixed(2) + ' MXN';
+
+    
+    const chart = document.getElementById('chartVentas');
+    const maxVenta = Math.max(...ventasPorDia, 1);
+    chart.innerHTML = dayLabels.map((lbl, i) => {
+      const h = (ventasPorDia[i] / maxVenta) * 100;
+      return `
+        <div class="chart-bar">
+          <div class="chart-bar-inner" style="height:${h || 4}%;"></div>
+          <div class="chart-label">${lbl}</div>
+        </div>`;
+    }).join('');
+
+   
+    const mapaProductos = {};
+
+    pedidosSemana.forEach(p => {
+      (p.items || []).forEach(it => {
+        const key = it.name;
+        if (!mapaProductos[key]) {
+          mapaProductos[key] = { nombre: it.name, vendidos: 0, ingresos: 0 };
+        }
+        mapaProductos[key].vendidos += it.quantity;
+        mapaProductos[key].ingresos += it.quantity * it.price;
+      });
+    });
+
+    const top5 = Object.values(mapaProductos)
+      .sort((a,b) => b.vendidos - a.vendidos)
+      .slice(0,5);
+
+    const cuerpoTop = document.querySelector('#tablaTop tbody');
+    cuerpoTop.innerHTML = top5.map(p => `
+      <tr>
+        <td>${p.nombre}</td>
+        <td>${p.vendidos}</td>
+        <td>$${p.ingresos.toFixed(2)}</td>
+      </tr>
+    `).join('') || `<tr><td colspan="3">Sin ventas registradas.</td></tr>`;
+
+    
+    const cuerpoPedidos = document.querySelector('#tablaPedidos tbody');
+    cuerpoPedidos.innerHTML = pedidosSemana.map(p => {
+      const unidades = (p.items || []).reduce((s,it)=>s+it.quantity,0);
+      const productosTexto = (p.items || []).map(it =>
+        `${it.emoji || ''} ${it.name} x${it.quantity}`
+      ).join(', ');
+
+      let badgeClass = 'badge-gray';
+      if (p.estado === 'Pagado') badgeClass = 'badge-green';
+      else if (p.estado === 'Pendiente') badgeClass = 'badge-yellow';
+
+      return `
+        <tr>
+          <td>${p.id}</td>
+          <td>${formatDateTime(p.fecha)}</td>
+          <td>${p.cliente || 'Cliente'}</td>
+          <td>${productosTexto}</td>
+          <td>${unidades}</td>
+          <td>${p.metodo || '-'}</td>
+          <td>$${(p.total || 0).toFixed(2)}</td>
+          <td><span class="badge ${badgeClass}">${p.estado || 'N/A'}</span></td>
+        </tr>
+      `;
+    }).join('') || `<tr><td colspan="8">Sin pedidos registrados esta semana.</td></tr>`;
+
+    
+    const cuerpoInv = document.querySelector('#tablaInventario tbody');
+
+    const vendidosPorProducto = {};
+    pedidosSemana.forEach(p => {
+      (p.items || []).forEach(it => {
+        vendidosPorProducto[it.id] = (vendidosPorProducto[it.id] || 0) + it.quantity;
+      });
+    });
+
+    cuerpoInv.innerHTML = productos.map(prod => {
+      const vendidos = vendidosPorProducto[prod.id] || 0;
+      const sem = getSemaforo(prod.stock || 0);
+      return `
+        <tr>
+          <td>${prod.name}</td>
+          <td>$${prod.price}</td>
+          <td>${vendidos}</td>
+          <td>${prod.stock || 0}</td>
+          <td class="lights">${sem.map(dotClass).join('')}</td>
+        </tr>
+      `;
+    }).join('') || `<tr><td colspan="5">No hay productos cargados.</td></tr>`;
+
+   
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      localStorage.removeItem('usuarioActual');
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>

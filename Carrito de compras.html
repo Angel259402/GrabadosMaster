@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Carrito de Compras - Grabados Master</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #7b5cf3, #5b3ee5); margin: 0; }
+    header {
+      color: white; display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 50px; font-size: 22px; font-weight: bold;
+    }
+    header a { color: white; text-decoration: none; font-size: 16px; }
+    .container {
+      background-color: white; width: 80%; max-width: 900px; margin: 50px auto;
+      border-radius: 20px; padding: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    }
+    h2 { text-align: center; color: #5b3ee5; margin-bottom: 25px; }
+    table { width: 100%; border-collapse: collapse; text-align: center; }
+    th, td { padding: 12px; border-bottom: 1px solid #ddd; }
+    th { background-color: #f5f5f5; color: #5b3ee5; }
+    .btn-eliminar {
+      background-color: #e74c3c; color: white; border: none; padding: 8px 14px;
+      border-radius: 8px; cursor: pointer;
+    }
+    .btn-eliminar:hover { background-color: #c0392b; }
+    .total { text-align: right; margin-top: 20px; font-size: 18px; font-weight: bold; }
+    .btn-finalizar {
+      display: block; background-color: #5b3ee5; color: white;
+      border: none; padding: 14px 24px; border-radius: 10px;
+      font-size: 16px; cursor: pointer; margin: 25px auto 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span>🛍️ Grabados Master</span>
+    <a href="MOCKUP__.html">Volver a la tienda</a>
+  </header>
+
+  <div class="container">
+    <h2>Tu Carrito</h2>
+    <table id="tablaCarrito">
+      <tr>
+        <th>Producto</th>
+        <th>Nombre</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+        <th>Total</th>
+        <th>Quitar</th>
+      </tr>
+    </table>
+    <p class="total">Total a pagar: <span id="total">$0 MXN</span></p>
+    <button class="btn-finalizar" id="finalizarCompra">Finalizar Compra</button>
+  </div>
+
+  <script>
+  const tabla = document.getElementById("tablaCarrito");
+  const totalTexto = document.getElementById("total");
+  let carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+  function renderCarrito() {
+    let total = 0;
+    tabla.innerHTML = `
+      <tr>
+        <th>Producto</th>
+        <th>Nombre</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+        <th>Total</th>
+        <th>Quitar</th>
+      </tr>
+    `;
+
+    carrito.forEach((item, i) => {
+      const subtotal = item.price * item.quantity;
+      total += subtotal;
+      tabla.innerHTML += `
+        <tr>
+          <td style="font-size:24px">${item.emoji}</td>
+          <td>${item.name}</td>
+          <td>$${item.price}</td>
+          <td>${item.quantity}</td>
+          <td>$${subtotal}</td>
+          <td><button class="btn-eliminar" onclick="eliminar(${i})">X</button></td>
+        </tr>
+      `;
+    });
+
+    totalTexto.textContent = `$${total} MXN`;
+  }
+
+  function eliminar(i) {
+    carrito.splice(i, 1);
+    localStorage.setItem("carrito", JSON.stringify(carrito));
+    renderCarrito();
+  }
+
+  document.getElementById("finalizarCompra").addEventListener("click", () => {
+    if (carrito.length === 0) {
+      alert("Tu carrito está vacío.");
+      return;
+    }
+
+    
+    let productos = JSON.parse(localStorage.getItem("productos")) || [];
+    carrito.forEach(item => {
+      const prod = productos.find(p => p.id === item.id);
+      if (prod) {
+        prod.stock = Math.max(0, prod.stock - item.quantity);
+      }
+    });
+    localStorage.setItem("productos", JSON.stringify(productos));
+
+    
+    let pedidos = JSON.parse(localStorage.getItem("pedidos")) || [];
+
+    const totalCompra = carrito.reduce(
+      (sum, item) => sum + item.price * item.quantity,
+      0
+    );
+
+    const usuarioActual = JSON.parse(localStorage.getItem("usuarioActual") || "null");
+    const nombreCliente = usuarioActual
+      ? `${usuarioActual.nombre || ""} ${usuarioActual.apellido || ""}`.trim() || "Cliente"
+      : "Cliente invitado";
+
+    const ahora = new Date();
+    const folio = "GM-" + String(pedidos.length + 1).padStart(5, "0");
+
+    const nuevoPedido = {
+      id: folio,
+      fecha: ahora.toISOString(),   
+      cliente: nombreCliente,
+      items: carrito,                
+      total: totalCompra,
+      metodo: "Tarjeta",             
+      estado: "Pagado"       
+    };
+
+    pedidos.push(nuevoPedido);
+    localStorage.setItem("pedidos", JSON.stringify(pedidos));
+
+    
+    alert("¡Gracias por tu compra!");
+    carrito = [];
+    localStorage.removeItem("carrito");
+    renderCarrito();
+  });
+
+  renderCarrito();
+</script>
+
+
+
+</body>
+</html>

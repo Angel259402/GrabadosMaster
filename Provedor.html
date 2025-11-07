@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Grabados Master — Panel del Proveedor</title>
+
+<style>
+  :root{
+    --bg:#f3f5f7;
+    --panel:#ffffff;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --border:#e5e7eb;
+    --brand:#0f4c4c;
+    --blue:#2563eb;
+    --red:#ef4444;
+    --green:#10b981;
+    --yellow:#f59e0b;
+    --ghost:#d1d5db;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:#111827;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    display:flex; min-height:100vh;
+  }
+
+  .sidebar{
+    width:260px; background:var(--brand); color:#fff; padding:24px 18px;
+    display:flex; flex-direction:column; gap:18px;
+  }
+  .brand-badge{
+    width:44px;height:44px;border-radius:50%;
+    background:#0b3a3a;color:#fff;display:grid;place-items:center;
+    font-weight:700; font-size:18px;
+  }
+  .side-title{font-size:14px;letter-spacing:.4px;opacity:.85}
+  .nav{
+    list-style:none; padding:0; margin:6px 0 0 0;
+  }
+  .nav li{
+    display:flex; gap:10px; align-items:center;
+    padding:10px 12px; border-radius:10px; cursor:default;
+    background:#0b3a3a; font-weight:600;
+  }
+
+
+  .main{flex:1; padding:26px;}
+  .header{
+    background:var(--panel); border-radius:var(--radius); padding:16px 18px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  }
+  .title{margin:0;font-size:18px;font-weight:800}
+  .meta{margin:6px 0 0 0; font-size:13px; color:var(--muted)}
+  .meta b{color:#111827}
+
+
+  .grid{
+    margin-top:16px;
+    display:grid; grid-template-columns: 1fr 340px; gap:18px;
+  }
+
+  .card{
+    background:var(--card); border-radius:var(--radius);
+    box-shadow: 0 1px 2px rgba(0,0,0,.04);
+    border:1px solid var(--border);
+  }
+  .card-header{padding:14px 16px; border-bottom:1px solid var(--border); font-weight:700}
+  .card-body{padding:0}
+
+
+  table{width:100%; border-collapse:collapse; font-size:14px}
+  thead th{
+    background:#f7f8fb; text-align:left; padding:12px 14px; color:#374151; font-weight:700;
+    position:sticky; top:0; z-index:1; border-bottom:1px solid var(--border);
+  }
+  tbody td{padding:10px 14px; border-bottom:1px solid var(--border); vertical-align:middle}
+  tbody tr:last-child td{border-bottom:0}
+
+  .prod{
+    display:flex; align-items:center; gap:8px;
+  }
+  .chk{width:16px;height:16px}
+  .price{white-space:nowrap}
+
+
+  .qty{
+    display:inline-flex; align-items:center; gap:8px;
+    background:#f3f4f6; border-radius:999px; padding:4px 8px;
+  }
+  .btn-circle{
+    width:28px;height:28px;border:none;border-radius:999px; color:#fff; font-weight:800;
+    display:grid; place-items:center; cursor:pointer;
+  }
+  .btn-minus{background:var(--red)}
+  .btn-plus{background:var(--blue)}
+  .qty-val{min-width:24px; text-align:center; font-variant-numeric: tabular-nums}
+
+ 
+  .lights{display:flex; gap:6px; align-items:center}
+  .dot{width:10px;height:10px;border-radius:999px;background:var(--ghost)}
+  .dot.red{background:var(--red)}
+  .dot.yellow{background:var(--yellow)}
+  .dot.green{background:#22c55e}
+  .dot.off{background:var(--ghost)}
+
+
+  .table-actions{
+    display:flex; gap:12px; justify-content:flex-end; padding:12px 14px; border-top:1px solid var(--border);
+    background:#fafafa; border-bottom-left-radius:var(--radius); border-bottom-right-radius:var(--radius);
+  }
+  .btn{
+    border:none; border-radius:10px; padding:10px 16px; font-weight:600; cursor:pointer;
+  }
+  .btn-ghost{background:#e5e7eb}
+  .btn-primary{background:var(--green); color:#fff}
+
+
+  .summary{padding:10px 14px}
+  .summary .row{
+    display:flex; align-items:center; justify-content:space-between; padding:8px 6px;
+    border-bottom:1px dashed var(--border); font-size:14px;
+  }
+  .summary .row:last-child{border-bottom:0}
+  .summary small{color:var(--muted)}
+  .note{padding:8px 14px; color:var(--muted); font-size:12px}
+
+
+  @media (max-width: 980px){
+    .grid{grid-template-columns: 1fr}
+    .sidebar{display:none}
+  }
+</style>
+</head>
+<body>
+
+
+  <aside class="sidebar">
+    <div class="brand-badge">M</div>
+    <div class="side-title">Portal del Proveedor</div>
+    <ul class="nav">
+      <li>📦 Surtido (Agregar)</li>
+    </ul>
+    <button id="btn-logout" style="
+  margin-top: auto;
+  background:#dc2626;
+  color:white;
+  border:none;
+  padding:10px;
+  border-radius:10px;
+  font-weight:bold;
+  cursor:pointer;
+">
+  🚪 Cerrar sesión
+</button>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <h1 class="title">Grabados Master — Panel del Proveedor</h1>
+      <p class="meta">
+        <b>Proveedor:</b> PROV-001 • <b>Contacto:</b> proveedor@example.com
+      </p>
+    </div>
+
+    <div class="grid">
+      
+      <section class="card">
+        <div class="card-header">Surtido del proveedor (agregar al inventario)</div>
+        <div class="card-body">
+          <table id="tabla">
+            <thead>
+              <tr>
+                <th style="width:44%">Producto</th>
+                <th style="width:16%">Precio unitario</th>
+                <th style="width:24%">Cantidad</th>
+                <th style="width:16%">Semáforo</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+
+          <div class="table-actions">
+            <button class="btn btn-ghost" id="btn-limpiar">Limpiar cantidades</button>
+            <button class="btn btn-primary" id="btn-enviar">Enviar surtido</button>
+          </div>
+        </div>
+      </section>
+
+      
+      <aside class="card">
+        <div class="card-header">Semáforo de productos (resumen)</div>
+        <div class="note">Prioridad: rojo y amarillo (misma lista de la izquierda).</div>
+        <div class="summary" id="summary"></div>
+      </aside>
+    </div>
+  </main>
+
+<script>
+let productos = JSON.parse(localStorage.getItem("productos")) || [];
+productos = productos.map(p => ({...p, cantidad:0, checked:false}));
+
+function dot(c){return `<span class="dot ${c}"></span>`;}
+function getSemaforoColor(stock){
+  if (stock <= 8) return ["red","off","off"];
+  if (stock <= 12) return ["yellow","yellow","off"];
+  return ["green","green","green"];
+}
+
+const tbody=document.getElementById("tbody");
+const summary=document.getElementById("summary");
+
+function filaHTML(p,i){
+  const sem=getSemaforoColor(p.stock);
+  return `
+  <tr>
+    <td><div class="prod">
+      <input type="checkbox" class="chk" ${p.checked?'checked':''} onchange="toggleSel(${i},this.checked)">
+      <span>${p.name||p.nombre}</span></div></td>
+    <td class="price">$${p.price||p.precio}</td>
+    <td><div class="qty">
+      <button class="btn-circle btn-minus" onclick="sumar(${i},-1)">–</button>
+      <span class="qty-val" id="q-${i}">${p.cantidad}</span>
+      <button class="btn-circle btn-plus" onclick="sumar(${i},1)">+</button>
+    </div></td>
+    <td><div class="lights">${sem.map(dot).join("")}</div></td>
+  </tr>`;
+}
+
+function render(){
+  tbody.innerHTML=productos.map(filaHTML).join("");
+  renderResumen();
+}
+
+function renderResumen(){
+  summary.innerHTML=productos.map(p=>{
+    const sem=getSemaforoColor(p.stock);
+    return `<div class="row">
+      <span>${p.name||p.nombre}</span>
+      <span class="lights">${sem.map(dot).join("")}</span></div>`;
+  }).join("");
+}
+
+function sumar(i,d){
+  const p=productos[i];
+  p.cantidad=Math.max(0,p.cantidad+d);
+  document.getElementById(`q-${i}`).textContent=p.cantidad;
+}
+function toggleSel(i,val){productos[i].checked=val;}
+
+document.getElementById("btn-limpiar").addEventListener("click",()=>{
+  productos.forEach(p=>{p.cantidad=0;p.checked=false;});
+  render();
+});
+
+document.getElementById("btn-enviar").addEventListener("click",()=>{
+  const surtido=productos.filter(p=>p.checked||p.cantidad>0);
+  if(!surtido.length)return alert("Selecciona al menos un producto.");
+
+  let inventario=JSON.parse(localStorage.getItem("productos"))||[];
+  surtido.forEach(p=>{
+    const prod=inventario.find(x=>x.id===p.id);
+    if(prod)prod.stock+=p.cantidad;
+    p.cantidad=0;p.checked=false;
+  });
+  localStorage.setItem("productos",JSON.stringify(inventario));
+  alert("✅ Surtido enviado correctamente.");
+  productos=inventario.map(p=>({...p,cantidad:0,checked:false}));
+  render();
+});
+
+
+document.getElementById("btn-logout").addEventListener("click", ()=>{
+  localStorage.removeItem("usuarioActual");
+  alert("Sesión cerrada correctamente.");
+  window.location.href = "index.html";
+});
+
+render();
+</script>
+
+
+</body>
+</html>

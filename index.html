@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grabados Master - Iniciar Sesión</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .floating-keychain {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-30px) rotate(120deg); }
+            66% { transform: translateY(-15px) rotate(240deg); }
+        }
+
+        .floating-keychain:nth-child(1) { top: 15%; left: 10%; animation-delay: 0s; }
+        .floating-keychain:nth-child(2) { top: 25%; right: 15%; animation-delay: 2s; }
+        .floating-keychain:nth-child(3) { top: 65%; left: 8%; animation-delay: 4s; }
+        .floating-keychain:nth-child(4) { bottom: 20%; right: 12%; animation-delay: 6s; }
+        .floating-keychain:nth-child(5) { top: 45%; left: 20%; animation-delay: 1s; }
+        .floating-keychain:nth-child(6) { bottom: 35%; left: 70%; animation-delay: 3s; }
+
+        .login-container {
+            position: relative;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            width: 100%;
+            max-width: 1000px;
+            min-height: 600px;
+            display: flex;
+        }
+
+        .welcome-side {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 3rem;
+            position: relative;
+        }
+
+        .welcome-side::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.3;
+        }
+
+        .logo-section {
+            position: relative;
+            z-index: 2;
+        }
+
+        .main-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .form-side {
+            flex: 1;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+        }
+
+        .form-subtitle {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .form-tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .form-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+
+        .form-tab.active {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .user-type-selector {
+            margin-bottom: 1.5rem;
+        }
+
+        .user-type-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .user-type-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .user-type-option {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .user-type-option:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .user-type-option.selected {
+            border-color: #667eea;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        .provider-fields {
+            background: rgba(34, 197, 94, 0.05);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .provider-fields h4 {
+            color: #059669;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #666;
+        }
+
+        .form-link {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .form-link:hover {
+            text-decoration: underline;
+        }
+
+        .social-login {
+            margin: 1.5rem 0;
+        }
+
+        .social-title {
+            text-align: center;
+            margin-bottom: 1rem;
+            color: #666;
+            position: relative;
+        }
+
+        .social-title::before,
+        .social-title::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 40%;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .social-title::before {
+            left: 0;
+        }
+
+        .social-title::after {
+            right: 0;
+        }
+
+        .social-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .social-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .google-btn {
+            border-color: #db4437;
+            color: #db4437;
+        }
+
+        .google-btn:hover {
+            background: #db4437;
+            color: white;
+        }
+
+        .facebook-btn {
+            border-color: #4267B2;
+            color: #4267B2;
+        }
+
+        .facebook-btn:hover {
+            background: #4267B2;
+            color: white;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #059669;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .loading .submit-btn {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+                max-width: 400px;
+                min-height: auto;
+            }
+
+            .welcome-side {
+                padding: 2rem;
+                min-height: 200px;
+            }
+
+            .welcome-title {
+                font-size: 2rem;
+            }
+
+            .main-logo {
+                font-size: 3rem;
+            }
+
+            .form-side {
+                padding: 2rem;
+            }
+
+            .user-type-options {
+                flex-direction: column;
+            }
+
+            .user-type-option {
+                min-width: auto;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .social-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements">
+        <div class="floating-keychain">🔑</div>
+        <div class="floating-keychain">🕷️</div>
+        <div class="floating-keychain">🍍</div>
+        <div class="floating-keychain">🎀</div>
+        <div class="floating-keychain">⚡</div>
+        <div class="floating-keychain">🚀</div>
+    </div>
+
+    <div class="login-container">
+        <div class="welcome-side">
+            <div class="logo-section">
+                <div class="main-logo"><img src="LogoMaster.png" alt="Logo master" width="300" height="200"></div>
+                <h1 class="welcome-title">Grabados Master</h1>
+                <p class="welcome-subtitle">
+                    Descubre la mejor colección de llaveros de tus personajes favoritos. 
+                    Calidad premium, diseños únicos y envíos seguros a todo México.
+                </p>
+            </div>
+        </div>
+
+        <div class="form-side">
+            <div class="form-header">
+                <h2 class="form-title">Bienvenido</h2>
+                <p class="form-subtitle">Inicia sesión o crea tu cuenta para continuar</p>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+
+            <div class="form-tabs">
+                <button class="form-tab active" onclick="switchTab('login')">Iniciar Sesión</button>
+                <button class="form-tab" onclick="switchTab('register')">Registrarse</button>
+            </div>
+
+           
+            <form id="loginForm" class="auth-form">
+                <div class="user-type-selector">
+                    <label class="user-type-label">Tipo de Usuario:</label>
+                    <div class="user-type-options">
+                        <div class="user-type-option selected" data-type="cliente">
+                            <div>🛍️</div>
+                            <div>Cliente</div>
+                        </div>
+                        <div class="user-type-option" data-type="proveedor">
+                            <div>📦</div>
+                            <div>Proveedor</div>
+                        </div>
+                        <div class="user-type-option" data-type="administrador">
+                            <div>👑</div>
+                            <div>Admin</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email:</label>
+                    <input type="email" class="form-input" id="loginEmail" placeholder="tu@email.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Contraseña:</label>
+                    <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Iniciar Sesión 🚀
+                </button>
+
+                <div class="social-login">
+                    <div class="social-title">O continúa con</div>
+                    <div class="social-buttons">
+                        <button type="button" class="social-btn google-btn" onclick="socialLogin('google')">
+                            <span>G</span> Google
+                        </button>
+                        <button type="button" class="social-btn facebook-btn" onclick="socialLogin('facebook')">
+                            <span>f</span> Facebook
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-footer">
+                    <a href="#" class="form-link">¿Olvidaste tu contraseña?</a>
+                </div>
+            </form>
+
+            
+            <form id="registerForm" class="auth-form" style="display: none;">
+                <div class="user-type-selector">
+                    <label class="user-type-label">Tipo de Usuario:</label>
+                    <div class="user-type-options">
+                        <div class="user-type-option selected" data-type="cliente">
+                            <div>🛍️</div>
+                            <div>Cliente</div>
+                        </div>
+                        <div class="user-type-option" data-type="proveedor">
+                            <div>📦</div>
+                            <div>Proveedor</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Nombre:</label>
+                        <input type="text" class="form-input" id="registerName" placeholder="Tu nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Apellidos:</label>
+                        <input type="text" class="form-input" id="registerLastName" placeholder="Tus apellidos" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Email:</label>
+                    <input type="email" class="form-input" id="registerEmail" placeholder="tu@email.com" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Contraseña:</label>
+                        <input type="password" class="form-input" id="registerPassword" placeholder="••••••••" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Confirmar:</label>
+                        <input type="password" class="form-input" id="confirmPassword" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Teléfono:</label>
+                    <input type="tel" class="form-input" id="registerPhone" placeholder="+52 81 1234 5678" required>
+                </div>
+
+                
+                <div id="providerFields" class="provider-fields" style="display: none;">
+                    <h4>📋 Información Comercial</h4>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Nombre de la Empresa:</label>
+                        <input type="text" class="form-input" id="companyName" placeholder="Nombre de tu empresa">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">RFC:</label>
+                            <input type="text" class="form-input" id="rfc" placeholder="RFC123456789">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Giro Comercial:</label>
+                            <input type="text" class="form-input" id="businessType" placeholder="Manufactura, Distribución, etc.">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Dirección Comercial:</label>
+                        <input type="text" class="form-input" id="businessAddress" placeholder="Dirección completa de la empresa">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Descripción de Productos:</label>
+                        <textarea class="form-input" id="productDescription" rows="3" placeholder="Describe los tipos de llaveros que puedes suministrar..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    Crear Cuenta 🎉
+                </button>
+
+                <div class="social-login">
+                    <div class="social-title">O regístrate con</div>
+                    <div class="social-buttons">
+                        <button type="button" class="social-btn google-btn" onclick="socialLogin('google')">
+                            <span>G</span> Google
+                        </button>
+                        <button type="button" class="social-btn facebook-btn" onclick="socialLogin('facebook')">
+                            <span>f</span> Facebook
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-footer">
+                    Al registrarte, aceptas nuestros 
+                    <a href="#" class="form-link">Términos de Servicio</a> y 
+                    <a href="#" class="form-link">Política de Privacidad</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+        <script>
+const ADMIN_SECRET = "GMadmin2025";
+
+
+(function crearAdminPorDefecto(){
+  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+  const yaExiste = usuarios.some(u => u.tipo === "administrador");
+  if (!yaExiste) {
+    const adminDefault = {
+      nombre: "Administrador",
+      apellido: "Master",
+      email: "admin@master.com",
+      password: "12345",
+      telefono: "",
+      tipo: "administrador"
+    };
+    usuarios.push(adminDefault);
+    localStorage.setItem("usuarios", JSON.stringify(usuarios));
+    console.log("✅ Usuario administrador por defecto creado (admin@master.com / 12345)");
+  }
+})();
+
+let currentUserType = 'cliente';
+let currentForm = 'login';
+
+
+function switchTab(tab){
+  document.querySelectorAll('.form-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.style.display='none');
+  document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+  document.getElementById(`${tab}Form`).style.display='block';
+  currentForm=tab;clearMessages();
+}
+
+
+document.addEventListener('click',e=>{
+ if(e.target.closest('.user-type-option')){
+   const opt=e.target.closest('.user-type-option');
+   opt.parentElement.querySelectorAll('.user-type-option').forEach(o=>o.classList.remove('selected'));
+   opt.classList.add('selected');
+   currentUserType=opt.dataset.type;
+ }
+});
+
+
+document.getElementById('loginForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const email=document.getElementById('loginEmail').value.trim();
+ const pass=document.getElementById('loginPassword').value.trim();
+ if(!email||!pass) return showError('Por favor completa todos los campos');
+ const users=JSON.parse(localStorage.getItem("usuarios"))||[];
+ const user=users.find(u=>u.email===email&&u.password===pass&&u.tipo===currentUserType);
+ if(!user) return showError('Usuario o contraseña incorrectos');
+ localStorage.setItem("usuarioActual",JSON.stringify(user));
+ showSuccess(`Bienvenido ${user.nombre}!`);
+ setTimeout(()=>{
+  if(user.tipo==="cliente")window.location.href="MOCKUP__.html";
+  else if(user.tipo==="proveedor")window.location.href="provedor.html";
+  else if(user.tipo==="administrador")window.location.href="Administrador.html";
+ },1200);
+});
+
+document.getElementById('registerForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const name=document.getElementById('registerName').value.trim();
+ const last=document.getElementById('registerLastName').value.trim();
+ const email=document.getElementById('registerEmail').value.trim();
+ const pass=document.getElementById('registerPassword').value.trim();
+ const conf=document.getElementById('confirmPassword').value.trim();
+ const phone=document.getElementById('registerPhone').value.trim();
+ if(!name||!last||!email||!pass||!conf||!phone)return showError('Completa todos los campos');
+ if(pass!==conf)return showError('Las contraseñas no coinciden');
+ if(pass.length<6)return showError('La contraseña debe tener al menos 6 caracteres');
+
+ 
+ if(currentUserType==="administrador"){
+   const clave=prompt("🔒 Ingresa la clave secreta para registrarte como administrador:");
+   if(clave===null)return showError('Registro cancelado');
+   if(clave!==ADMIN_SECRET)return showError('Clave incorrecta. No puedes registrarte como administrador.');
+ }
+
+ let users=JSON.parse(localStorage.getItem("usuarios"))||[];
+ if(users.some(u=>u.email===email))return showError('El email ya está registrado');
+ const newUser={nombre:name,apellido:last,email,password:pass,telefono:phone,tipo:currentUserType};
+ users.push(newUser);
+ localStorage.setItem("usuarios",JSON.stringify(users));
+ showSuccess('¡Cuenta creada exitosamente!');
+ setTimeout(()=>switchTab('login'),1400);
+});
+
+
+function showError(msg){const e=document.getElementById('errorMessage');e.textContent=msg;e.style.display='block';setTimeout(()=>e.style.display='none',4000);}
+function showSuccess(msg){const s=document.getElementById('successMessage');s.textContent=msg;s.style.display='block';setTimeout(()=>s.style.display='none',4000);}
+function clearMessages(){document.getElementById('errorMessage').style.display='none';document.getElementById('successMessage').style.display='none';}
+</script>
+
+</body>
+</html>
